@@ -7,3 +7,5 @@ Thanks for helping. Three easy ways in:
 - **Translate.** Add a language block to `site/i18n.js` with the same keys.
 
 For code: keep the pipeline free of third-party dependencies, add a test for every change, and run `python -m pytest` before opening a pull request (and `node --test worker/` if you change the sighting relay). State plainly in the pull request what you ran and what you did not.
+
+The workflows in `.github/workflows/` pin each GitHub Action to an exact commit, with its version in a comment, so a changed or compromised release cannot slip in. To update one, take the commit of the new release tag (`gh api repos/actions/checkout/commits/v7.0.1 -q .sha`), read its release notes, and change the commit and the comment together.

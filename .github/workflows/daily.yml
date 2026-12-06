@@ -19,10 +19,11 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.redeploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Each action is pinned to an exact commit, with its version in the comment; update both together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - name: Decide whether to run
@@ -34,7 +35,7 @@ jobs:
           if [ "$EVENT" = "schedule" ]; then python -m pipeline.rerun >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - name: Restore the last good wind forecast
         if: steps.gate.outputs.go == 'true'
-        uses: actions/cache@v4   # reused when every wind source fails; saved again after the run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0; reused when every wind source fails, saved again after the run
         with:
           path: .cache/wind
           key: wind-sxm-${{ github.run_id }}-${{ github.run_attempt }}
@@ -57,11 +58,18 @@ jobs:
           git pull --rebase origin main   # a sighting may have been published meanwhile
           git push
       - if: steps.gate.outputs.go == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
       - if: steps.gate.outputs.go == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: site
       - id: deploy
         if: steps.gate.outputs.go == 'true'
-        uses: actions/deploy-pages@v4
+        continue-on-error: true   # GitHub's Pages service sometimes fails for a moment (24, 25 and 27 November 2026)
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+      - name: Wait before deploying again
+        if: steps.gate.outputs.go == 'true' && steps.deploy.outcome == 'failure'
+        run: sleep 120
+      - id: redeploy
+        if: steps.gate.outputs.go == 'true' && steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
