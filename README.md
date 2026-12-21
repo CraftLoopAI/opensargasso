@@ -92,6 +92,10 @@ All three read the same `site/data/` files; switching views needs no extra downl
 
 Copy `regions/sxm.json`, change the bounding box, map view and beach list (with the OpenStreetMap feature behind each beach in `osm`), build a land mask with `python -m pipeline.landmask --region <id>`, then run `python -m pipeline.run --region <id>`. [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md) has every step, including the workflows, the issue form and the text that still names Saint Martin. The Saint Martin box already covers Anguilla, Saint-Barthélemy, Saba, Sint Eustatius and Saint Kitts and Nevis, so those only need beaches added.
 
+## Contributing
+
+How to help, how sightings are reviewed and how to make a change: [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md). To cite the project, use [CITATION.cff](CITATION.cff) or GitHub's "Cite this repository" button.
+
 ## License
 
 Code: MIT ([LICENSE](LICENSE)). Data written to `site/data/`: CC BY 4.0. Font: Atkinson Hyperlegible Next, SIL Open Font License 1.1 ([site/fonts/OFL.txt](site/fonts/OFL.txt)). Map library: Leaflet 1.9.4, BSD 2-Clause ([site/vendor/leaflet/LICENSE](site/vendor/leaflet/LICENSE)). Land masks in `regions/land/`: ODbL, © OpenStreetMap contributors. Source data stays under its providers' terms, see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).

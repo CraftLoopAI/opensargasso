@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: >-
+  If you use OpenSargasso or its data, please cite it as below. The code is
+  under the MIT license; the data the site publishes in site/data is under
+  CC BY 4.0, and the source data stays under its providers' terms.
+type: software
+title: "OpenSargasso: open sargassum monitoring for the Caribbean"
+abstract: >-
+  Free, open sargassum monitoring for Saint-Martin / Sint Maarten. A daily
+  Python pipeline reads NOAA's open satellite data, flags floating sargassum,
+  runs an experimental 7-day drift forecast and shows each beach's level from
+  NOAA's Sargassum Inundation Risk, together with sightings from residents, on
+  a static website in English, French and Dutch.
+authors:
+  - name: "OpenSargasso contributors"
+repository-code: "https://github.com/CraftLoopAI/opensargasso"
+url: "https://craftloopai.github.io/opensargasso/"
+license: MIT
+keywords:
+  - sargassum
+  - Caribbean
+  - Saint Martin
+  - satellite remote sensing
+  - AFAI
+  - coastal management
+  - citizen science

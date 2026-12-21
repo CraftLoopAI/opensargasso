@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest a feature, a data source, a beach, a language or a better explanation.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should change, and who it helps, for example visitors, residents, coastal managers or researchers.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: For data, health or safety information, link the official or published source it comes from.
