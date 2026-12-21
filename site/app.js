@@ -135,12 +135,14 @@
   function outlookHelp() { var s = sirInfo(); return s ? t("outlookSir", { d: fmtDate(s.date) }) : t("outlookModel"); }
   /* Next to the levels, not only under the map: a beach rated Low can have sargassum the satellites cannot see. */
   function renderCoastNote() {
-    var p = $("outlook-coast"), go = el("button", "link", t("reportBtn")); p.textContent = t("outlookCoast") + " "; go.type = "button";
+    var p = $("outlook-coast"); p.textContent = t("outlookCoast");
+    if (!reportsHere()) return;  // this copy takes no sightings
+    var go = el("button", "link", t("reportBtn")); go.type = "button";
     go.addEventListener("click", function () {
       if (reportConfig() && $("report-form").hidden) toggleReport();
       scrollToEl($("h-reports"));
     });
-    p.appendChild(go);
+    p.appendChild(document.createTextNode(" ")); p.appendChild(go);
   }
   function unc(k) { return k >= UNCERTAIN_FROM; }
 
@@ -293,15 +295,25 @@
 
   /* ---------- sighting form ----------
      Posts to the relay in worker/, which opens the same GitHub issue as the issue form.
-     Until config.js names the relay, the site links to the GitHub issue form instead. */
+     Until config.js names the relay, the site links to the GitHub issue form instead.
+     Either only at the address config.js gives (`site`), or on this computer while developing:
+     a fork that has not set up its own would otherwise send its sightings to this project. */
   var form = { widget: undefined, token: "" };
-  function reportConfig() { var r = (window.OPENSARGASSO || {}).report || {}; return r.endpoint && r.turnstileSiteKey ? r : null; }
+  function reportsHere() {
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return true;
+    try {
+      var site = new URL((window.OPENSARGASSO || {}).site || "");
+      return site.origin === location.origin &&
+        (location.pathname + "/").toLowerCase().indexOf(site.pathname.replace(/\/?$/, "/").toLowerCase()) === 0;
+    } catch (e) { return false; }  // no or no valid `site`
+  }
+  function reportConfig() { var r = (window.OPENSARGASSO || {}).report || {}; return reportsHere() && r.endpoint && r.turnstileSiteKey ? r : null; }
   function localIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
   function renderReportForm() {
-    var on = !!reportConfig(), gh = $("report-btn");
-    gh.className = on ? "" : "btn"; gh.textContent = t(on ? "reportGithub" : "reportBtn");
-    $("report-help").textContent = t(on ? "reportHelpForm" : "reportHelp");
+    var here = reportsHere(), on = !!reportConfig(), gh = $("report-btn");
+    gh.hidden = !here; gh.className = on ? "" : "btn"; gh.textContent = t(on ? "reportGithub" : "reportBtn");
+    $("report-help").textContent = t(!here ? "reportOff" : on ? "reportHelpForm" : "reportHelp");
     $("report-open").hidden = !on; $("report-open").textContent = t("reportBtn");
     if (!on) { $("report-form").hidden = true; return; }
     [["rf-l-beach", "rfBeach"], ["rf-l-lat", "rfLat"], ["rf-l-lon", "rfLon"], ["rf-locate", "rfLocate"], ["rf-l-amount", "rfAmount"],

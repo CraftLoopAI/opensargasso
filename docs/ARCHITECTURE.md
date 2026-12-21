@@ -51,7 +51,7 @@ opensargasso/
 │   ├── workflows/tests.yml      tests on every push and pull request
 │   ├── workflows/report.yml     publish a sighting when it is approved
 │   └── ISSUE_TEMPLATE/sargassum-report.yml
-└── docs/                        this file, DATA_SOURCES.md, ROADMAP.md
+└── docs/                        this file, DATA_SOURCES.md, CALIBRATION.md, ROADMAP.md, RUN_YOUR_OWN.md (a copy for another island)
 ```
 
 ## Daily flow
@@ -80,7 +80,7 @@ opensargasso/
 
 Two ways in, one review:
 
-- **The form on the site**, no account needed. It posts to a small Cloudflare Worker (`worker/`), which checks a Turnstile captcha, validates the fields and opens a GitHub issue in exactly the format the issue form produces, labeled `sargassum-report`. Notes are made one line, without heading marks or @mentions, so a note cannot add fields or notify people. The form appears once `site/config.js` names the relay; until then the site links to the issue form.
+- **The form on the site**, no account needed. It posts to a small Cloudflare Worker (`worker/`), which checks a Turnstile captcha, validates the fields and opens a GitHub issue in exactly the format the issue form produces, labeled `sargassum-report`. Notes are made one line, without heading marks or @mentions, so a note cannot add fields or notify people. The form appears once `site/config.js` names the relay; until then the site links to the issue form. Either appears only at the address `site/config.js` gives in `site`, or on the developer's own computer, so a copy published elsewhere, such as a fork not set up yet, takes no sightings and sends none to this repository (since December 2026).
 - **The GitHub issue form**, for people with an account.
 
 A maintainer checks the issue and adds the label `report-approved`. The workflow validates the report, appends it to `reports.geojson`, starts the daily update so the site shows it within minutes, and closes the issue; a rejected report gets a comment with the reason. An empty date becomes the day of filing on the island (UTC offset in the region file), and dates after filing are rejected. Moderation is built in. The Worker runs on Cloudflare's free plan; approved reports, including notes, are public.

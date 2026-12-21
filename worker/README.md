@@ -34,7 +34,7 @@ Run every `npx wrangler` command below in this `worker` folder, where `wrangler.
    npx wrangler deploy
    ```
    On your first deploy, Wrangler asks you to choose a `workers.dev` subdomain for your Cloudflare account. It then prints the Worker's address, for example `https://opensargasso-report.<subdomain>.workers.dev`.
-4. **Site.** In `site/config.js`, set `report.endpoint` to that address and `report.turnstileSiteKey` to the Turnstile site key.
+4. **Site.** In `site/config.js`, set `report.endpoint` to that address and `report.turnstileSiteKey` to the Turnstile site key. `site` there must be the address the site is published at: the form appears only there (and on your own computer). `tests/test_config.py` checks that `ALLOWED_ORIGINS` and `REPO` in `wrangler.toml` match it.
 5. **Check.** Send a test report from the site. An issue titled "Sighting: ..." should appear with the `sargassum-report` label. Close it without approving. If it does not appear, see [When something goes wrong](#when-something-goes-wrong).
 
 `ALLOWED_ORIGINS` in `wrangler.toml` lists the sites that may post, as the browser sends them: scheme and host (and port, if any), without a path or trailing slash. For the default Pages address that is `https://craftloopai.github.io`, not `https://craftloopai.github.io/opensargasso/`. If the site moves to its own domain, put it there and in the Turnstile widget's hostnames, then deploy again.

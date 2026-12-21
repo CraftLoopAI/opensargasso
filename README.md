@@ -29,9 +29,11 @@ On macOS with Python from python.org, run `Install Certificates.command` in the 
 
 ## Put it online (GitHub Pages)
 
+To run a copy for another island, follow [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md). In short:
+
 1. Push this folder to a GitHub repository.
 2. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-3. In `site/config.js`, set `repo` to your `owner/repo`.
+3. In `site/config.js`, set `site` to the address the site is published at and `repo` to your `owner/repo`. The site takes sightings only at that address.
 4. In **Actions**, run **Daily update** once by hand. After that it runs every day at 07:23 UTC, and again at 16:53 UTC when there is something new.
 5. Create two issue labels: `sargassum-report` and `report-approved`.
 6. Optional: deploy the sighting relay in `worker/` (free Cloudflare account) so visitors can report without a GitHub account. See [worker/README.md](worker/README.md).
@@ -88,7 +90,7 @@ All three read the same `site/data/` files; switching views needs no extra downl
 
 ## Add a region
 
-Copy `regions/sxm.json`, change the bounding box, map view and beach list (with the OpenStreetMap feature behind each beach in `osm`), build a land mask with `python -m pipeline.landmask --region <id>`, then run `python -m pipeline.run --region <id>`. The Saint Martin box already covers Anguilla, Saint-Barthélemy, Saba, Sint Eustatius and Saint Kitts and Nevis, so those only need beaches added.
+Copy `regions/sxm.json`, change the bounding box, map view and beach list (with the OpenStreetMap feature behind each beach in `osm`), build a land mask with `python -m pipeline.landmask --region <id>`, then run `python -m pipeline.run --region <id>`. [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md) has every step, including the workflows, the issue form and the text that still names Saint Martin. The Saint Martin box already covers Anguilla, Saint-Barthélemy, Saba, Sint Eustatius and Saint Kitts and Nevis, so those only need beaches added.
 
 ## License
 
