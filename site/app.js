@@ -13,8 +13,21 @@
       '<path d="M8.6 4.4l3 3-4.2 4.2-3-3z"/><path d="M6.8 5.2 4.2 2.6 2.6 4.2l2.6 2.6M10.8 9.2l2.6 2.6-1.6 1.6-2.6-2.6"/><path d="M2 10.5A3.5 3.5 0 0 0 5.5 14" stroke-linecap="round"/></svg>'
   };
 
+  /* Text for a key: the general text in i18n.js, replaced by the region's own (`text` in
+     regions/<id>.json) for what only applies there, such as side names or health levels.
+     The chosen language wins over English; within a language the region wins. Named lists
+     merge, so a region adds a bulletin name without repeating the general ones. */
+  function isMap(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function lookup(key) {
+    var R = (state.data && state.data.region.text) || {}, I = window.I18N, s;
+    [I.en, R.en, I[state.lang], R[state.lang]].forEach(function (src) {
+      var x = src && src[key];
+      if (x !== undefined) s = isMap(x) && isMap(s) ? Object.assign({}, s, x) : x;
+    });
+    return s;
+  }
   function t(key, v) {
-    var s = (window.I18N[state.lang] || window.I18N.en)[key];
+    var s = lookup(key);
     if (typeof s !== "string" || v == null) return s;
     if (typeof v !== "object") v = { n: v };
     return s.replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; });
@@ -395,7 +408,8 @@
   }
 
   /* ---------- health, official bulletins, storm banner ----------
-     Relayed from official sources: texts in i18n.js, links in the region file, plus two daily
+     Relayed from official sources: texts in i18n.js and, for what only applies to one place
+     (such as official gas levels), in the region file; links in the region file; plus two daily
      checks by the pipeline (the newest USF outlook, Atlantic storms near the region). */
   function regionLinks() { return (state.data && state.data.region.links) || {}; }
   function linkTo(href, text) { var a = el("a", null, text); a.href = href; a.rel = "noopener"; return a; }
@@ -412,15 +426,18 @@
     if (!state.data) return;
     box.appendChild(heading("h2", t("hHealth"), "h-health"));
     box.appendChild(el("p", null, t("healthIntro")));
-    var tbl = el("table", "bands"), head = el("tr"), body = el("tbody"), thead = el("thead");
-    head.appendChild(el("th", null, t("healthCol1"))); head.appendChild(el("th", null, t("healthCol2")));
-    thead.appendChild(head); tbl.appendChild(thead);
-    t("healthBands").forEach(function (b, k) {
-      var tr = el("tr", "b" + k), th = el("th", null, b[0]); th.scope = "row";
-      tr.appendChild(th); tr.appendChild(el("td", null, b[1])); body.appendChild(tr);
-    });
-    tbl.appendChild(body); box.appendChild(tbl);
-    box.appendChild(el("p", "small", t("healthVulnerable")));
+    var bands = t("healthBands");  // official gas levels apply where an authority set them, so only the region gives them
+    if (bands && bands.length) {
+      var tbl = el("table", "bands"), head = el("tr"), body = el("tbody"), thead = el("thead");
+      head.appendChild(el("th", null, t("healthCol1"))); head.appendChild(el("th", null, t("healthCol2")));
+      thead.appendChild(head); tbl.appendChild(thead);
+      bands.forEach(function (b, k) {
+        var tr = el("tr", "b" + k), th = el("th", null, b[0]); th.scope = "row";
+        tr.appendChild(th); tr.appendChild(el("td", null, b[1])); body.appendChild(tr);
+      });
+      tbl.appendChild(body); box.appendChild(tbl);
+      box.appendChild(el("p", "small", t("healthVulnerable")));
+    }
     box.appendChild(el("p", "callout", t("healthNoReadings", { place: state.data.region.name })));
     var tips = el("ul", "tips"); t("healthTips").forEach(function (x) { tips.appendChild(el("li", null, x)); }); box.appendChild(tips);
     box.appendChild(el("p", null, t("healthSymptoms")));
@@ -670,13 +687,15 @@
   function scrollToEl(node) { if (node) node.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }
   function renderLearn() {
     var all = window.LEARN || {}, L = all[state.lang] || all.en, box = $("l-sections"), toc = $("l-toc");
+    // The region file can add local paragraphs and sources to a section (`learn` in regions/<id>.json).
+    var local = (state.data && state.data.region.learn) || {}, X = local[state.lang] || local.en || {};
     box.textContent = ""; toc.textContent = "";
     if (!L) return;
     $("l-title").textContent = L.title; $("l-intro").textContent = L.intro;
     L.sections.forEach(function (s) {
-      var sec = el("section", "lsec"), h = el("h2", null, s.title);
+      var sec = el("section", "lsec"), h = el("h2", null, s.title), more = X[s.id] || {};
       h.id = "lh-" + s.id; sec.setAttribute("aria-labelledby", h.id); sec.appendChild(h);
-      s.text.forEach(function (p) { sec.appendChild(el("p", null, p)); });
+      s.text.concat(more.text || []).forEach(function (p) { sec.appendChild(el("p", null, p)); });
       if (s.action) {
         var go = el("button", "btn", s.action[0]); go.type = "button";
         go.addEventListener("click", function () {
@@ -686,7 +705,7 @@
         sec.appendChild(go);
       }
       var src = el("p", "small src"); src.appendChild(document.createTextNode(L.sourcesLabel + ": "));
-      s.sources.forEach(function (x, i) { if (i) src.appendChild(document.createTextNode("; ")); src.appendChild(linkTo(x[1], x[0])); });
+      s.sources.concat(more.sources || []).forEach(function (x, i) { if (i) src.appendChild(document.createTextNode("; ")); src.appendChild(linkTo(x[1], x[0])); });
       sec.appendChild(src); box.appendChild(sec);
       var item = el("button", "link", s.title); item.type = "button";
       item.addEventListener("click", function () { scrollToEl(sec); });

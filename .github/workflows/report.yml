@@ -21,7 +21,7 @@ jobs:
       - name: Add the report
         id: add
         shell: bash   # with pipefail, so a rejected report fails this step
-        run: python -m pipeline.reports --event "$GITHUB_EVENT_PATH" --region sxm | tee report.log
+        run: python -m pipeline.reports --event "$GITHUB_EVENT_PATH" | tee report.log   # checked against the region in regions/default.txt
       - name: Commit
         run: |
           git config user.name "opensargasso-bot"

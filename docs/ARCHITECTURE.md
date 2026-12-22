@@ -4,7 +4,7 @@
 
 - **Free to run.** GitHub Actions does the daily job, GitHub Pages hosts the site. No server, no database, no API keys.
 - **No dependencies.** The pipeline uses only the Python standard library. ERDDAP serves grids as CSV, which removes the need for netCDF tooling.
-- **Regions are data.** One JSON file per region holds the bounding box, beaches and tuning values. Expanding means adding files, not code.
+- **Regions are data.** One JSON file per region holds the bounding box, beaches, tuning values and the text that only applies there, such as side names and official health levels. `regions/default.txt` names the region a copy publishes. Expanding means adding files, not code.
 - **Fail visibly, degrade gently.** If the satellite fetch fails, the job fails and the site keeps yesterday's data with its date. If currents, wind or the land mask fail, the forecast still runs and says which fallback it used.
 
 ## Work tree
@@ -12,7 +12,8 @@
 ```
 opensargasso/
 ├── regions/
-│   ├── sxm.json                 region config: bbox, map view, beaches, tuning, land mask file
+│   ├── default.txt              the region this copy publishes, for the commands, workflows and tests
+│   ├── sxm.json                 region config: bbox, map view, beaches, tuning, land mask file, local text
 │   └── land/sxm.json            coastline land mask from OpenStreetMap (ODbL), see land/README.md
 ├── pipeline/
 │   ├── erddap.py                ERDDAP CSV client and Grid type
@@ -75,6 +76,7 @@ opensargasso/
 | `sites` | Per beach and day: `risk` shown (0 Low, 1 Warning, 2 Medium, 3 High), the model's `model` levels and `count`, and `source` (`sir` or `model`) |
 | `context` | `usf`: the newest USF monthly outlook (`url`, `month`); `storms`: when NHC was checked, the radius, and active Atlantic storms within it (`name`, `kind`, `distance_km`, `updated`, `url`). Either is `null` when its server did not answer |
 | `region.links` | From the region file: official bulletins, storm warning services, health contacts and emergency numbers per side, shown in the health and bulletin panels |
+| `region.text`, `region.learn` | From the region file, per language: interface text that only applies to the region, which replaces or adds to the general text in `site/i18n.js` under the same key (side names, official gas levels, local bulletins), and paragraphs and sources added to Learn page sections |
 
 ## Citizen sightings
 

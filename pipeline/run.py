@@ -27,6 +27,8 @@ WIND_BUDGET_S = 300   # per wind source, so a stuck server cannot use up the job
 CLOUD_RADIUS_KM = 150  # area around the island where cloud gaps matter for the next days
 DAILY_BUDGET_S = 180   # for the seven daily satellite images that date the detections
 SIGHTING_DAYS = 3      # a sighting counts on its day and the two after: sargassum stays on a beach for days
+# The region this copy publishes, named in one place for the commands, the workflows and the tests.
+DEFAULT_REGION = (ROOT / "regions" / "default.txt").read_text(encoding="utf-8").strip()
 
 
 def load_region(region_id: str) -> dict:
@@ -301,7 +303,7 @@ def build(region: dict, afai, currents, land, notes, is_sample: bool, now: dt.da
                 for day in range(d["days"] + 1)]
     return {
         "version": __version__,
-        "region": {k: region[k] for k in ("id", "name", "languages", "bbox", "view", "links") if k in region},
+        "region": {k: region[k] for k in ("id", "name", "languages", "bbox", "view", "links", "text", "learn") if k in region},
         "context": context or {"usf": None, "storms": None},  # official outlook and nearby storms, for the site
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sample": is_sample,
@@ -352,7 +354,7 @@ def write_outputs(result: dict, out: pathlib.Path, now: dt.datetime, history: bo
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--region", default="sxm")
+    p.add_argument("--region", default=DEFAULT_REGION, help="region id; default from regions/default.txt")
     p.add_argument("--out", default=str(ROOT / "site" / "data"))
     p.add_argument("--sample", action="store_true", help="use synthetic inputs, no network")
     p.add_argument("--no-history", action="store_true", help="write only latest.json (local preview), not the day's history file")

@@ -7,7 +7,7 @@ Thanks for helping. OpenSargasso is meant for residents, visitors, coastal manag
 - **Report sargassum** with the form on the site or the issue form. Sightings are the only check on what actually reaches the beach, so they matter most.
 - **Report a problem or suggest an idea** with the issue forms: **Something is wrong** or **Idea**.
 - **Fix a beach.** Each beach in `regions/*.json` names the OpenStreetMap feature its position comes from (`osm`). If OpenStreetMap is wrong or a beach is missing, fix it in OpenStreetMap first, then update the region file in a pull request. Keep the issue form's beach list identical; a test checks it.
-- **Review a translation.** The French and Dutch text has not been reviewed by native speakers yet. Corrections to `site/i18n.js` and `site/learn.js` are welcome, as is a new language: add a block with the same keys.
+- **Review a translation.** The French and Dutch text has not been reviewed by native speakers yet. Corrections to `site/i18n.js`, `site/learn.js` and the `text` and `learn` blocks in `regions/*.json` are welcome, as is a new language: add a block with the same keys in each.
 - **Review the health text.** It is written from official sources (see the health panel and `site/learn.js`) but has not been reviewed by a health authority.
 - **Run a copy for another island:** see [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md).
 

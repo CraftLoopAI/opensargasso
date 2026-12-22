@@ -1,11 +1,12 @@
-"""Beach list in regions/sxm.json: issue form in sync, positions on the coast, sources recorded."""
+"""Beach list of the region this copy publishes (regions/default.txt): issue form in sync,
+positions on the coast, sources recorded."""
 import pathlib
 import re
 
 from pipeline import landmask, run
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REGION = run.load_region("sxm")
+REGION = run.load_region(run.DEFAULT_REGION)
 
 
 def form_beaches():

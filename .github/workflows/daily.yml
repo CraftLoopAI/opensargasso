@@ -46,8 +46,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0; reused when every wind source fails, saved again after the run
         with:
           path: .cache/wind
-          key: wind-sxm-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: wind-sxm-
+          key: wind-${{ github.run_id }}-${{ github.run_attempt }}   # the files inside are named by region
+          restore-keys: wind-
       - name: Tests
         if: steps.gate.outputs.go == 'true'
         run: |
@@ -55,7 +55,7 @@ jobs:
           python -m pytest -q
       - name: Fetch data and build the forecast
         if: steps.gate.outputs.go == 'true'
-        run: python -m pipeline.run --region sxm --out site/data
+        run: python -m pipeline.run --out site/data   # the region named in regions/default.txt
       - name: Commit data
         if: steps.gate.outputs.go == 'true'
         run: |

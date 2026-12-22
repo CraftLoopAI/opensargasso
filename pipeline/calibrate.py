@@ -267,7 +267,7 @@ def drift_tracks(day, j, seeds, region, land, windage=None, smoc=None, days=None
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--region", default="sxm")
+    p.add_argument("--region", default=run.DEFAULT_REGION, help="region id; default from regions/default.txt")
     p.add_argument("--start", required=True, type=dt.date.fromisoformat)
     p.add_argument("--end", required=True, type=dt.date.fromisoformat)
     p.add_argument("--step", type=int, default=2, help="use our inputs every N days (SIR is read every day)")

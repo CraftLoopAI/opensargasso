@@ -31,10 +31,10 @@ The site's Data and methods view describes every field and has example code, and
 
 ## Run your own copy
 
-A government, a university or a community group can run the same site for its own coast. [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md) has every step, including the region file, the workflows, the issue form and the text that still names Saint Martin. In short:
+A government, a university or a community group can run the same site for its own coast. [docs/RUN_YOUR_OWN.md](docs/RUN_YOUR_OWN.md) has every step, including the region file, its text in every language and the issue form. In short:
 
 1. Push this folder to a GitHub repository.
-2. Copy `regions/sxm.json`, change the bounding box, map view and beach list (with the OpenStreetMap feature behind each beach in `osm`), and build a land mask with `python -m pipeline.landmask --region <id>`.
+2. Copy `regions/sxm.json` to `regions/<id>.json` and change the bounding box, map view, beach list (with the OpenStreetMap feature behind each beach in `osm`) and the text that only applies to your island. Put `<id>` in `regions/default.txt`, and build a land mask with `python -m pipeline.landmask`.
 3. In **Settings > Pages**, set **Source** to **GitHub Actions**.
 4. In `site/config.js`, set `site` to the address the site is published at and `repo` to your `owner/repo`. The site takes sightings only at that address.
 5. In **Actions**, run **Daily update** once by hand. After that it runs every day at 07:23 UTC, again at 16:53 UTC when there is something new, and whenever you push a change to the site's files.

@@ -19,4 +19,4 @@ jobs:
       - run: pip install pytest
       - run: python -m pytest -q
       - run: node --test worker/
-      - run: python -m pipeline.run --region sxm --sample --out /tmp/out
+      - run: python -m pipeline.run --sample --out /tmp/out   # the region in regions/default.txt

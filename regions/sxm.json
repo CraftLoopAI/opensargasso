@@ -39,6 +39,49 @@
     ]
   },
   "risk": {"radius_km": 50, "low": 44, "moderate": 107, "high": 159},
+  "text": {
+    "en": {
+      "side": {"FR": "French side", "NL": "Dutch side"},
+      "healthIntro": "Sargassum left on the beach starts to rot after about two days. It then gives off hydrogen sulfide, which smells of rotten eggs, and ammonia. On the French side, the health authorities use these levels of hydrogen sulfide, averaged over 24 hours:",
+      "healthBands": [["below 0.07 ppm", "No health effect expected."], ["0.07 to 1 ppm", "Vulnerable people keep away from rotting sargassum as soon as they smell it, and avoid being downwind of it."], ["1 to 5 ppm", "Everyone keeps away from the affected areas."], ["above 5 ppm", "Everyone avoids the area and does not stand downwind. Only equipped professionals may go in."]],
+      "healthSource": "Levels: Haut Conseil de la santé publique (2018, updated 2023), as published by the Agence régionale de santé. They apply on the French side; on the Dutch side, Collective Prevention Services (CPS) gives general precautions. This section passes on official advice and does not replace a doctor.",
+      "bName": {"meteofrance": "Météo-France, Saint-Martin and Saint-Barthélemy"},
+      "bDesc": {"meteofrance": "4-day stranding forecast and 2-week trend, three times a week, in French."},
+      "warningsHelp": "Watches and warnings come from each side's own weather service:",
+      "mSides": "By side of the island",
+      "colSide": "Side"
+    },
+    "fr": {
+      "side": {"FR": "Partie française", "NL": "Partie néerlandaise"},
+      "healthIntro": "Les sargasses laissées sur la plage commencent à se décomposer au bout de deux jours environ. Elles dégagent alors du sulfure d'hydrogène, à l'odeur d'œuf pourri, et de l'ammoniac. Côté français, les autorités sanitaires utilisent ces niveaux de sulfure d'hydrogène, en moyenne sur 24 heures :",
+      "healthBands": [["moins de 0,07 ppm", "Sans effet sanitaire attendu."], ["de 0,07 à 1 ppm", "Les personnes vulnérables se tiennent éloignées des algues en décomposition dès qu'elles en perçoivent l'odeur et évitent d'être sous le vent."], ["de 1 à 5 ppm", "Toute la population se tient éloignée des zones affectées."], ["plus de 5 ppm", "Toute la population évite l'accès aux zones à risque et ne se place pas sous le vent. Seuls les professionnels équipés peuvent y accéder."]],
+      "healthSource": "Niveaux : Haut Conseil de la santé publique (2018, complété en 2023), publiés par l'Agence régionale de santé. Ils s'appliquent côté français ; côté néerlandais, le service Collective Prevention Services (CPS) donne des précautions générales. Cette section relaie des conseils officiels et ne remplace pas un médecin.",
+      "bName": {"meteofrance": "Météo-France, Saint-Martin et Saint-Barthélemy"},
+      "bDesc": {"meteofrance": "Prévision d'échouements à 4 jours et tendance à 2 semaines, trois fois par semaine, en français."},
+      "warningsHelp": "Les vigilances et alertes viennent du service météo de chaque côté :",
+      "mSides": "Par partie de l'île",
+      "colSide": "Partie"
+    },
+    "nl": {
+      "side": {"FR": "Franse kant", "NL": "Nederlandse kant"},
+      "healthIntro": "Sargassum dat op het strand blijft liggen, begint na ongeveer twee dagen te rotten. Het geeft dan waterstofsulfide af, dat naar rotte eieren ruikt, en ammoniak. Aan de Franse kant gebruiken de gezondheidsautoriteiten deze niveaus van waterstofsulfide, gemiddeld over 24 uur:",
+      "healthBands": [["onder 0,07 ppm", "Geen gezondheidseffect verwacht."], ["0,07 tot 1 ppm", "Kwetsbare mensen blijven uit de buurt van rottend sargassum zodra ze het ruiken, en vermijden de plek benedenwinds ervan."], ["1 tot 5 ppm", "Iedereen blijft uit de buurt van de getroffen gebieden."], ["boven 5 ppm", "Iedereen mijdt het gebied en gaat niet benedenwinds staan. Alleen uitgeruste professionals mogen erin."]],
+      "healthSource": "Niveaus: Haut Conseil de la santé publique (2018, aangevuld in 2023), gepubliceerd door het Agence régionale de santé. Ze gelden aan de Franse kant; aan de Nederlandse kant geeft Collective Prevention Services (CPS) algemene voorzorgsmaatregelen. Dit deel geeft officieel advies door en vervangt geen arts.",
+      "bName": {"meteofrance": "Météo-France, Saint-Martin en Saint-Barthélemy"},
+      "bDesc": {"meteofrance": "Verwachting van aanspoelingen voor 4 dagen en trend voor 2 weken, drie keer per week, in het Frans."},
+      "warningsHelp": "Waarschuwingen komen van de eigen weerdienst van elke kant:",
+      "mSides": "Per kant van het eiland",
+      "colSide": "Kant"
+    }
+  },
+  "learn": {
+    "en": {"season": {"text": ["In Saint-Martin and Saint-Barthélemy, the 2025 stranding season ran from mid-March to mid-September, about 26 weeks, and was worst from May to August."],
+                      "sources": [["Météo-France: 2025 season for Saint-Martin and Saint-Barthélemy (French)", "https://meteofrance.gp/fr/sargasses/bilan-2025-des-echouements-de-sargasses-iles-du-nord-saint-martin/saint-barthelemy"]]}},
+    "fr": {"season": {"text": ["À Saint-Martin et à Saint-Barthélemy, la saison d'échouements 2025 a duré de la mi-mars à la mi-septembre, environ 26 semaines, avec le plus fort de mai à août."],
+                      "sources": [["Météo-France : bilan 2025 des échouements à Saint-Martin et Saint-Barthélemy", "https://meteofrance.gp/fr/sargasses/bilan-2025-des-echouements-de-sargasses-iles-du-nord-saint-martin/saint-barthelemy"]]}},
+    "nl": {"season": {"text": ["Op Saint-Martin en Saint-Barthélemy duurde het aanspoelseizoen in 2025 van half maart tot half september, ongeveer 26 weken, en was het van mei tot augustus het ergst."],
+                      "sources": [["Météo-France: seizoen 2025 op Saint-Martin en Saint-Barthélemy (Frans)", "https://meteofrance.gp/fr/sargasses/bilan-2025-des-echouements-de-sargasses-iles-du-nord-saint-martin/saint-barthelemy"]]}}
+  },
   "sites": [
     {"id": "orient-bay", "name": "Orient Bay (Baie Orientale)", "side": "FR", "lat": 18.0868, "lon": -63.0171, "osm": ["w151155089", "w151155090"]},
     {"id": "le-galion", "name": "Le Galion", "side": "FR", "lat": 18.0774, "lon": -63.0166, "osm": ["r9561099"]},

@@ -202,9 +202,9 @@ def build(region: dict, step=STEP_DEG, margin=MARGIN_DEG, cache_dir=None, server
 
 
 def main(argv=None) -> int:
-    from .run import ROOT, load_region
+    from .run import DEFAULT_REGION, ROOT, load_region
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--region", default="sxm")
+    p.add_argument("--region", default=DEFAULT_REGION, help="region id; default from regions/default.txt")
     p.add_argument("--step", type=float, default=STEP_DEG)
     p.add_argument("--margin", type=float, default=MARGIN_DEG)
     p.add_argument("--overpass", default=sources.COAST["overpass"], help="Overpass API endpoint, if the default is busy")

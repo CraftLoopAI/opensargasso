@@ -33,19 +33,34 @@ Copy `regions/sxm.json` to `regions/<id>.json`, where `<id>` is a short lowercas
 | `utc_offset_hours` | The island's offset from UTC, used to date sightings sent without a date |
 | `land_mask` | `land/<id>.json`, built in step 3 |
 | `links` | Official bulletins, weather warning services, health contacts and emergency numbers, see below |
+| `text` | Text that only applies to your island, in every language, see below |
+| `learn` | Local paragraphs and sources for the Learn page, see below |
 | `sites` | One entry per beach: `id`, `name`, `side`, `lat`, `lon`, and `osm`, the OpenStreetMap features its position comes from, such as `w151155089` for a way |
 
-`side` groups the beaches on the site. `FR` and `NL` show as "French side" and "Dutch side"; any other value shows as written, such as `North coast`. Leave it out of every beach to show one list.
+`side` groups the beaches on the site. Name each group under `side` in `text`, in every language: Saint Martin's `FR` is "French side". A group without a name shows its code. Leave `side` out of every beach to show one list.
 
 In `links`:
 
-- `bulletins` have an `id` and a `url`. The site shows the name given for that `id` under `bName` in `site/i18n.js`, or the `id` itself: add a name in every language for a new one.
+- `bulletins` have an `id` and a `url`. The site shows the name and description given for that `id` under `bName` and `bDesc`: in `site/i18n.js` for NOAA's, USF's and CERMES's outlooks, which cover the whole Caribbean, and in your region's `text` for a local one. Without a name it shows the `id`.
 - `warnings` and `health` have a `name`, a `url` and, optionally, a `side`.
 - `emergency` lists the numbers for each `side`, with what each is for: `medical`, `all`, `ambulance` or `police`.
 
-Leave `afai`, `drift`, `risk` and `storm_radius_km` as they are to start. They were set for Saint Martin. `risk` holds the drift model's thresholds, which only apply to a beach that NOAA's report gives no level (step 4 and [CALIBRATION.md](CALIBRATION.md)). `drift.wind_ms` and `drift.fallback_current_ms` are the trade wind and current used only when no forecast can be downloaded.
+Leave `afai`, `drift`, `risk` and `storm_radius_km` as they are to start. They were set for Saint Martin. `risk` holds the drift model's thresholds, which only apply to a beach that NOAA's report gives no level (step 5 and [CALIBRATION.md](CALIBRATION.md)). `drift.wind_ms` and `drift.fallback_current_ms` are the trade wind and current used only when no forecast can be downloaded.
 
 The site offers every language in `site/i18n.js`. The region's `languages` field does not change that.
+
+### Text that only applies to your island
+
+`text` holds, for each language the site offers, the interface text that only applies to your region. Under the same key, it replaces or adds to the general text in `site/i18n.js`. Saint Martin's has:
+
+- `side`: the names of the beach groups.
+- `healthIntro`, `healthBands` and `healthSource`: the official hydrogen sulfide levels that apply on the French side, and where they come from. Without `healthBands`, the health panel gives the general advice without a table of levels. Only add levels your health authority publishes.
+- `bName` and `bDesc`: Météo-France's local bulletin.
+- `warningsHelp`, `mSides` and `colSide`: wording for an island with two sides.
+
+Any other key in `site/i18n.js` can be replaced the same way. Give every language the same keys; a test checks it.
+
+`learn` adds paragraphs and sources to a section of the Learn page, by the section's `id` in `site/learn.js`. Saint Martin's adds its 2025 stranding season to `season`.
 
 ## 3. Build the land mask
 
@@ -55,20 +70,16 @@ python -m pipeline.landmask --region <id>
 
 This downloads the OpenStreetMap coastline for your box, plus 1.5 degrees around it, and writes `regions/land/<id>.json`. You run it once; the daily update only reads the file. If the Overpass server is busy, name another with `--overpass`. The mask is OpenStreetMap data under the ODbL: keep its credit.
 
-## 4. Point the workflows and the issue form at your region
+## 4. Name your region and list your beaches
 
-- In `.github/workflows/daily.yml`, replace `sxm` with your id in three places: `--region sxm` in the build step, and `wind-sxm-` in the cache's `key` and `restore-keys`.
-- In `.github/workflows/report.yml`, replace `--region sxm`, which checks each sighting against your beaches.
-- In `.github/ISSUE_TEMPLATE/sargassum-report.yml`, list your beaches under Beach, spelled exactly as in your region file, with Other last. A sighting whose beach name differs by one character is rejected.
-- In `tests/test_sites.py`, change `load_region("sxm")` to your id. That test checks the issue form against the region file, and the daily update runs the tests first, so it stops until the two match.
-
-`tests.yml` can keep `sxm`: its sample run only tests the code.
+- Put your region's id in `regions/default.txt`. The daily update, the sighting workflow, the commands and the tests all use the region named there.
+- In `.github/ISSUE_TEMPLATE/sargassum-report.yml`, list your beaches under Beach, spelled exactly as in your region file, with Other last. A sighting whose beach name differs by one character is rejected. A test checks that the two lists match, and the daily update runs the tests first, so it stops until they do.
 
 ## 5. Try it on your computer
 
 ```bash
 python -m pytest
-python -m pipeline.run --region <id> --no-history
+python -m pipeline.run --no-history
 python -m pipeline.serve --open
 ```
 
@@ -85,13 +96,9 @@ In `site/config.js`:
 
 Run `python -m pytest` again afterwards.
 
-## 7. Text that still names Saint Martin
+## 7. The page title
 
-Some text is still part of the site's code rather than the region file. Change it in every language block:
-
-- `site/index.html`: the page title and the description.
-- `site/i18n.js`: `title`; the side names in `side`; `bName`, the bulletin names; and the health panel. `healthBands` and `healthSource` give France's hydrogen sulfide levels, which apply on the French side of Saint Martin. Replace them with what your health authority publishes.
-- `site/learn.js`: the section on the season gives 2025 figures for Saint-Martin and Saint-Barthélemy.
+`site/index.html` holds the page's title and description. They stay in the HTML because link previews, such as WhatsApp's, read them without running the site's code. Change both to name your island. Everything else that names Saint Martin is in `regions/sxm.json`, which your copy no longer publishes once `regions/default.txt` names your region.
 
 ## 8. Put it online
 

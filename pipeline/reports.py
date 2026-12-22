@@ -10,7 +10,7 @@ import json
 import pathlib
 import re
 
-from .run import ROOT, load_region
+from .run import DEFAULT_REGION, ROOT, load_region
 
 AMOUNTS = {"none": 0, "light": 1, "moderate": 2, "heavy": 3}
 
@@ -86,7 +86,7 @@ def append_report(path: pathlib.Path, feature: dict) -> bool:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--event", required=True, help="path to the GitHub event JSON")
-    p.add_argument("--region", default="sxm")
+    p.add_argument("--region", default=DEFAULT_REGION, help="region id; default from regions/default.txt")
     p.add_argument("--out", default=str(ROOT / "site" / "data" / "reports.geojson"))
     args = p.parse_args(argv)
     issue = json.loads(pathlib.Path(args.event).read_text(encoding="utf-8"))["issue"]
