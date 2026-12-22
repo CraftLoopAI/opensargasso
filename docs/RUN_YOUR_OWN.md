@@ -98,7 +98,7 @@ Some text is still part of the site's code rather than the region file. Change i
 1. In Settings, Pages, set Source to GitHub Actions.
 2. In Issues, Labels, create `sargassum-report` and `report-approved` if your copy does not have them.
 3. Decide who approves sightings. Anyone with write access who adds `report-approved` to a sighting publishes it, note included.
-4. In Actions, run Daily update by hand. After that it runs every day at 07:23 UTC, and again at 16:53 UTC when NOAA has posted something new. GitHub often starts it hours late.
+4. In Actions, run Daily update by hand. After that it runs every day at 07:23 UTC, and again at 16:53 UTC when NOAA has posted something new. GitHub often starts it hours late. A push that changes the site's files, outside `site/data/`, also starts it, so a change to the site goes live within minutes.
 5. Open the site. Check the place name, the beaches and the data dates, send a test sighting, and close its issue without approving it.
 
 ## Credits and licenses

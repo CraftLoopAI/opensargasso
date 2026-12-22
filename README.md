@@ -37,7 +37,7 @@ A government, a university or a community group can run the same site for its ow
 2. Copy `regions/sxm.json`, change the bounding box, map view and beach list (with the OpenStreetMap feature behind each beach in `osm`), and build a land mask with `python -m pipeline.landmask --region <id>`.
 3. In **Settings > Pages**, set **Source** to **GitHub Actions**.
 4. In `site/config.js`, set `site` to the address the site is published at and `repo` to your `owner/repo`. The site takes sightings only at that address.
-5. In **Actions**, run **Daily update** once by hand. After that it runs every day at 07:23 UTC, and again at 16:53 UTC when there is something new.
+5. In **Actions**, run **Daily update** once by hand. After that it runs every day at 07:23 UTC, again at 16:53 UTC when there is something new, and whenever you push a change to the site's files.
 6. Create two issue labels: `sargassum-report` and `report-approved`.
 7. Optional: deploy the sighting relay in `worker/` (free Cloudflare account) so visitors can report without a GitHub account. See [worker/README.md](worker/README.md).
 
