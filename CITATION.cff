@@ -8,7 +8,7 @@ title: "OpenSargasso: open sargassum monitoring for the Caribbean"
 abstract: >-
   Free, open sargassum monitoring for Saint-Martin / Sint Maarten. A daily
   Python pipeline reads NOAA's open satellite data, flags floating sargassum,
-  runs an experimental 7-day drift forecast and shows each beach's level from
+  runs a 7-day drift scenario from an experimental model and shows each beach's level from
   NOAA's Sargassum Inundation Risk, together with sightings from residents, on
   a static website in English, French and Dutch.
 authors:

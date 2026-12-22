@@ -117,6 +117,7 @@ Chosen by the owner after these results:
 - **Level names follow NOAA**: Low, Warning, Medium, High. SIR's lowest level means low risk, not "no sargassum".
 - **Every patch still starts drifting on the image date** (22 October 2026, section 5): starting each from the day it was seen did no better, so the daily job stays as it was. The map draws the detections seen 3 to 6 days before the image date in gray instead.
 - **The drift model stays as context and fallback.** Detections and drift remain on the map. Where SIR has no level for a beach, or the report cannot be fetched, the model's own levels are shown: particles within 50 km, 44 or more is Warning, 107 Medium, 159 High (`regions/sxm.json`, `risk`). `latest.json` keeps both (`risk` shown, `model`, `count`, `source`).
+- **The drift is called a scenario, not a forecast** (December 2026). On days 1 to 7 the map's caption and legend say "drift scenario", and a note beside the map says it did no better than assuming the sargassum stays where it was seen (sections 3 and 5), so the beach levels are the better guide.
 
 ## Limits
 

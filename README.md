@@ -2,7 +2,7 @@
 
 Free, open sargassum monitoring for the Caribbean, starting with **Saint-Martin / Sint Maarten**: **https://craftloopai.github.io/opensargasso/**
 
-Once a day it reads open satellite data, shows each beach's level from NOAA's Sargassum Inundation Risk (Low, Warning, Medium or High), maps the sargassum seen at sea with an experimental 7-day drift forecast, and adds sightings from people on the beach. The site is in English, French and Dutch. There is no server and no paid service.
+Once a day it reads open satellite data, shows each beach's level from NOAA's Sargassum Inundation Risk (Low, Warning, Medium or High), maps the sargassum seen at sea with a 7-day drift scenario from an experimental model, and adds sightings from people on the beach. The site is in English, French and Dutch. There is no server and no paid service.
 
 > **Experimental.** Live since 14 October 2026 and updated every day from NOAA data. Beach levels come from NOAA's Sargassum Inundation Risk, which beat our own drift forecast in a backtest ([docs/CALIBRATION.md](docs/CALIBRATION.md)). Do not use it as the only basis for health, safety or navigation decisions. What has been checked, and what has not: [docs/STATUS.md](docs/STATUS.md).
 

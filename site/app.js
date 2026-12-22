@@ -118,12 +118,14 @@
   function renderLegend() {
     var lg = $("legend"); lg.textContent = "";
     function item(cls) { var s = el("span", "lg " + (cls || "")); lg.appendChild(s); return s; }
-    var sea = item(), ends = el("span", "ends"), split = state.day === 0 && dated();
-    sea.appendChild(el("span", null, split ? t("legendRecent", { from: seenOn(RECENT_DAYS - 1), to: seenOn(0) }) : t(state.day === 0 ? "legendSeen" : "legendDrift")));
-    ends.appendChild(el("span", null, t("less"))); ends.appendChild(el("i", "ramp")); ends.appendChild(el("span", null, t("more")));
-    sea.appendChild(ends);
-    if (split) { var old = item(); old.appendChild(el("span", null, t("legendOlder", { from: seenOn(WEEK_DAYS - 1), to: seenOn(RECENT_DAYS) }))); old.appendChild(el("i", "ramp old")); }
-    if (state.day > 0) { var ashore = item(); ashore.appendChild(el("i", "dot")); ashore.appendChild(document.createTextNode(t("legendAshore"))); }
+    if (!driftHidden()) {  // with the drift hidden, nothing at sea is drawn to explain
+      var sea = item(), ends = el("span", "ends"), split = state.day === 0 && dated();
+      sea.appendChild(el("span", null, split ? t("legendRecent", { from: seenOn(RECENT_DAYS - 1), to: seenOn(0) }) : t(state.day === 0 ? "legendSeen" : "legendDrift")));
+      ends.appendChild(el("span", null, t("less"))); ends.appendChild(el("i", "ramp")); ends.appendChild(el("span", null, t("more")));
+      sea.appendChild(ends);
+      if (split) { var old = item(); old.appendChild(el("span", null, t("legendOlder", { from: seenOn(WEEK_DAYS - 1), to: seenOn(RECENT_DAYS) }))); old.appendChild(el("i", "ramp old")); }
+      if (state.day > 0) { var ashore = item(); ashore.appendChild(el("i", "dot")); ashore.appendChild(document.createTextNode(t("legendAshore"))); }
+    }
     var lv = item(); lv.appendChild(el("span", null, t(fromSir() || !state.data ? "legendBeachSir" : "legendBeachModel")));
     t("levels").forEach(function (name, r) { var s = el("span", "lvl"); s.appendChild(el("i", "chip l" + r)); s.appendChild(document.createTextNode(name)); lv.appendChild(s); });
     if (state.reports.length) { var rp = item(); rp.appendChild(el("i", "diamond")); rp.appendChild(document.createTextNode(t("legendReport"))); }
@@ -198,12 +200,14 @@
   function renderCaption() {
     if (!state.data) return;
     var k = state.day, d = longDay(k);
-    $("mapcap").textContent = (k === 0 ? t("capSeen", { d: d }) : t(k === state.today ? "capToday" : "capForecast", { d: d })) +
+    $("mapcap").textContent = (k === 0 ? t("capSeen", { d: d }) : driftHidden() ? t("capOutlook", { d: d }) : t(k === state.today ? "capToday" : "capForecast", { d: d })) +
       (unc(k) || (k > 0 && stormNear()) ? " (" + t("lessCertain") + ")" : "");
     renderLimits();
   }
 
-  /* What the map cannot show, next to the map: the coast, cloud gaps this week, a storm nearby. */
+  /* What the map cannot show, next to the map: the coast, cloud gaps this week, a storm nearby,
+     and on days 1 to 7 that the drift is a scenario: in the backtest it did no better than
+     leaving the sargassum where it was seen (docs/CALIBRATION.md, sections 3 and 5). */
   var CLOUDY = 0.2;  // share of the sea near the island hidden by clouds that earns a badge
   function stormNear() { var s = state.data && state.data.context && state.data.context.storms; return !!(s && s.active && s.active.length && ageDays(s.checked) <= 1); }
   // With a storm near, the constant trade wind (used when no forecast came) would push the drift the wrong way.
@@ -214,6 +218,7 @@
     function line(cls, text) { var p = el("p", cls, text); box.appendChild(p); return p; }
     if (driftHidden()) line("badge warn", t("limitDriftHidden"));
     else if (state.day > 0 && stormNear()) line("badge warn", t("limitStorm"));
+    if (state.day > 0 && !driftHidden()) line("badge", t("limitDrift"));
     if (near && near.cloud_share != null && near.cloud_share >= CLOUDY) {
       line("badge", t("limitCloudy", { p: Math.round(100 * near.cloud_share), km: fmtNum(near.radius_km), place: d.region.name }));
     }
