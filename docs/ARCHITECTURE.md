@@ -51,7 +51,7 @@ opensargasso/
 │   ├── workflows/tests.yml      tests on every push and pull request
 │   ├── workflows/report.yml     publish a sighting when it is approved
 │   └── ISSUE_TEMPLATE/sargassum-report.yml
-└── docs/                        this file, DATA_SOURCES.md, CALIBRATION.md, ROADMAP.md, RUN_YOUR_OWN.md (a copy for another island)
+└── docs/                        this file, DATA_SOURCES.md, CALIBRATION.md, STATUS.md (what has been checked), ROADMAP.md, RUN_YOUR_OWN.md (a copy for another island)
 ```
 
 ## Daily flow
