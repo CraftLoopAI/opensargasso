@@ -161,3 +161,13 @@ def test_probe_reports_answers_refusals_and_silence():
     assert probe.check(URL, opener=silent)[0] == "no answer"
     labels = [label for label, _ in probe.candidates()]
     assert labels[0].startswith("wind: UCAR") and any("NHC" in label for label in labels)
+
+
+def test_probe_asks_about_the_region_this_copy_publishes(monkeypatch):
+    from pipeline import run
+    monkeypatch.setattr(run, "DEFAULT_REGION", "sxm")
+    lat, lon = probe.region_point()
+    assert (lat, lon) == tuple(round(x, 2) for x in run.load_region("sxm")["view"]["center"])
+    urls = dict(probe.candidates())
+    assert f"latitude={lat}&longitude={lon}" in urls["wind: Open-Meteo GFS"]
+    assert f"({round(lon - probe.HALF_DEG, 2)}):1:({round(lon + probe.HALF_DEG, 2)})" in urls["wind: PacIOOS ERDDAP (second)"]

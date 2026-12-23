@@ -15,12 +15,22 @@ import urllib.request
 
 from . import erddap, sources
 
-BOX = {"west": -63.5, "east": -62.5, "south": 17.5, "north": 18.5}  # small box around Saint Martin
+HALF_DEG = 0.5  # the probe asks for a small box, a degree across, around the region's map center
+
+
+def region_point() -> tuple:
+    """(lat, lon) of the map center of the region this copy publishes (regions/default.txt)."""
+    from .run import DEFAULT_REGION, load_region
+    lat, lon = load_region(DEFAULT_REGION)["view"]["center"]
+    return round(lat, 2), round(lon, 2)
 
 
 def candidates() -> list:
     """(label, url): wind sources first, then the other inputs and storm data."""
-    wind = lambda s: erddap.griddap_url(s["base"], s["dataset"], s["variables"], BOX, time="last",  # noqa: E731
+    lat, lon = region_point()
+    box = {"west": round(lon - HALF_DEG, 2), "east": round(lon + HALF_DEG, 2),
+           "south": round(lat - HALF_DEG, 2), "north": round(lat + HALF_DEG, 2)}
+    wind = lambda s: erddap.griddap_url(s["base"], s["dataset"], s["variables"], box, time="last",  # noqa: E731
                                         descending_lat=s.get("lat_descending", False))
     return [
         ("wind: UCAR THREDDS GFS 0.5 degree (first)", "https://thredds.ucar.edu/thredds/dodsC/grib/NCEP/GFS/Global_0p5deg/Best.dds"),
@@ -28,7 +38,7 @@ def candidates() -> list:
         ("wind: PacIOOS THREDDS", "https://pae-paha.pacioos.hawaii.edu/thredds/dodsC/ncep_global/NCEP_Global_Atmospheric_Model_best.ncd.dds"),
         ("wind: NOAA PFEG upwell ERDDAP (copy, last)", wind(sources.WIND_MIRROR)),
         ("wind: NOAA PFEG coastwatch ERDDAP", "https://coastwatch.pfeg.noaa.gov/erddap/info/index.html"),
-        ("wind: Open-Meteo GFS", "https://api.open-meteo.com/v1/gfs?latitude=18.05&longitude=-63.05"
+        ("wind: Open-Meteo GFS", f"https://api.open-meteo.com/v1/gfs?latitude={lat}&longitude={lon}"
                                  "&hourly=wind_speed_10m,wind_direction_10m&forecast_days=1"),
         ("wind: NOAA NOMADS", "https://nomads.ncep.noaa.gov/"),
         ("storms: NHC CurrentStorms.json", "https://www.nhc.noaa.gov/CurrentStorms.json"),

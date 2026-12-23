@@ -1,10 +1,12 @@
 name: Daily update
 on:
   schedule:
-    # GitHub often starts scheduled runs 2 to 6 hours late. Each goes ahead only if it is the day's
-    # first, or the first had no fresh wind forecast, or NOAA has since posted newer data (pipeline/rerun.py).
-    - cron: "23 7 * * *"    # 07:23 UTC: the night's satellite image, for the morning
-    - cron: "53 16 * * *"   # 16:53 UTC: the SIR report NOAA posts in the afternoon
+    # Every two hours. GitHub starts scheduled runs anywhere from on time to 10 hours late (December
+    # 2026), so more start times give the night's satellite image and the afternoon's SIR report a
+    # better chance of going out soon. A run goes ahead only if it is the day's first, or the first
+    # had no fresh wind forecast, or NOAA has since posted newer data (pipeline/rerun.py); the
+    # others stop within a minute.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
   # A change to the site's code goes live right away instead of with the next scheduled run.
   # The data commits this workflow and report.yml make use the workflow token, which starts
