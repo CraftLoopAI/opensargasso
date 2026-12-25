@@ -32,7 +32,7 @@ Goal: governments and others can use, copy and improve it without depending on o
 - [x] Security policy with private reporting, citation file, issue forms for problems and ideas, contributing guide (December 2026)
 - [x] A guide to run your own copy, and a fork that is not set up takes no sightings (December 2026)
 - [x] The region a copy publishes is named once, in `regions/default.txt`, and text that only applies to one island lives in its region file (December 2026)
-- [x] GitHub Actions pinned to exact commits, a second deploy attempt when GitHub's Pages service fails, the site deployed when its files change, and the update started every two hours (December 2026)
+- [x] GitHub Actions pinned to exact commits, a second deploy attempt when GitHub's Pages service fails, the site deployed when its files change, and the update started every two hours, by GitHub's schedule and by a timer on Cloudflare, since GitHub skips most of its own start times (December 2026)
 - [ ] Code of conduct, once there is a contact address for reports
 
 ## Phase 2: neighboring islands

@@ -39,7 +39,7 @@ A government, a university or a community group can run the same site for its ow
 4. In `site/config.js`, set `site` to the address the site is published at and `repo` to your `owner/repo`. The site takes sightings only at that address.
 5. In **Actions**, run **Daily update** once by hand. After that it starts every two hours and goes ahead when NOAA has posted something new, and it runs whenever you push a change to the site's files.
 6. Create two issue labels: `sargassum-report` and `report-approved`.
-7. Optional: deploy the sighting relay in `worker/` (free Cloudflare account) so visitors can report without a GitHub account. See [worker/README.md](worker/README.md).
+7. Optional: deploy the sighting relay in `worker/` (free Cloudflare account) so visitors can report without a GitHub account. Its timer also starts the daily update on time, which GitHub's own schedule often does not. See [worker/README.md](worker/README.md).
 
 The Saint Martin box already covers Anguilla, Saint-Barthélemy, Saba, Sint Eustatius and Saint Kitts and Nevis, so those only need beaches added.
 

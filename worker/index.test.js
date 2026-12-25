@@ -16,7 +16,7 @@ function mockFetch(t, { captcha = true, github = 201 } = {}) {
   t.mock.method(globalThis, "fetch", async (url, init) => {
     calls.push({ url: String(url), init });
     if (String(url).includes("turnstile")) return Response.json({ success: captcha });
-    return new Response(JSON.stringify({ number: 42 }), { status: github });
+    return new Response(github === 204 ? null : JSON.stringify({ number: 42 }), { status: github });   // 204 has no body
   });
   return calls;
 }
@@ -79,6 +79,22 @@ test("reports a GitHub failure and logs why, without the token", async t => {
   const line = log.mock.calls.map(c => c.arguments.join(" ")).join("\n");
   assert.match(line, /GitHub refused: 401/);
   assert.ok(!line.includes("ghp_secret123"));
+});
+
+test("the timer starts the daily update, which goes ahead only if there is something new", async t => {
+  const calls = mockFetch(t, { github: 204 });
+  await worker.scheduled({ cron: "23 1 * * *" }, ENV);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.github.com/repos/owner/repo/actions/workflows/daily.yml/dispatches");
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer t");
+  assert.deepEqual(JSON.parse(calls[0].init.body), { ref: "main", inputs: { only_if_new: "true" } });
+});
+
+test("the timer fails when GitHub refuses, so Cloudflare lists the run as failed", async t => {
+  mockFetch(t, { github: 403 });
+  await assert.rejects(worker.scheduled({ cron: "23 1 * * *" }, { ...ENV, GITHUB_TOKEN: "ghp_secret123" }),
+    e => /GitHub refused to start the update: 403/.test(e.message) && !e.message.includes("ghp_secret123"));
 });
 
 test("notes are one line, cannot add fields and cannot mention people", () => {

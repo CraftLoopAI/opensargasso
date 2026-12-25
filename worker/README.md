@@ -4,6 +4,8 @@ The website's sighting form posts here. The Worker checks the Cloudflare Turnsti
 
 Until the relay is set up, the site shows the GitHub issue form button instead.
 
+The same Worker also starts the daily update on a timer (see [The timer](#the-timer)).
+
 Run every `npx wrangler` command below in this `worker` folder, where `wrangler.toml` is (from the repository root: `cd worker`). Wrangler reads the Worker's name and settings from that file.
 
 ## Before you start
@@ -22,7 +24,7 @@ Run every `npx wrangler` command below in this `worker` folder, where `wrangler.
    Note the site key and the secret key.
 2. **GitHub token.** Signed in as the account that will open the issues, go to GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, and generate a new token:
    - Resource owner `CraftLoopAI`; repository access: only `opensargasso`.
-   - Permissions: **Issues: read and write**. GitHub adds read access to metadata itself.
+   - Permissions: **Issues: read and write**, for the reports, and **Actions: read and write**, for the timer. GitHub adds read access to metadata itself.
    - Expiration: the default is 30 days. Choose the longest the organization allows, and put the expiry date in your calendar (see [Renewing the token](#renewing-the-token)).
 
    If the CraftLoopAI organization requires approval for fine-grained tokens, the token stays pending until an organization owner approves it (organization Settings, Personal access tokens, Pending requests). The account needs write access to the repository, or GitHub drops the `sargassum-report` label from new issues and approving them publishes nothing.
@@ -39,9 +41,19 @@ Run every `npx wrangler` command below in this `worker` folder, where `wrangler.
 
 `ALLOWED_ORIGINS` in `wrangler.toml` lists the sites that may post, as the browser sends them: scheme and host (and port, if any), without a path or trailing slash. For the default Pages address that is `https://craftloopai.github.io`, not `https://craftloopai.github.io/opensargasso/`. If the site moves to its own domain, put it there and in the Turnstile widget's hostnames, then deploy again.
 
+## The timer
+
+GitHub starts the daily update's scheduled runs late or not at all: on 23 and 24 December 2026 it started 4 of 17. So `[triggers]` in `wrangler.toml` has Cloudflare run the Worker every two hours, at 01:23, 03:23 and so on to 23:23 UTC, an hour after each of the workflow's own start times, and each time the Worker asks GitHub to start **Daily update** (`.github/workflows/daily.yml`). It sets the workflow's `only_if_new` option, so the run goes ahead only when a scheduled one would: for the day's first run, or when NOAA has posted something new (`pipeline/rerun.py`). The others stop within a minute.
+
+The runs it starts show in the repository's Actions tab as started by hand, by the token's account. The workflow's own schedule stays as the fallback, so if the timer stops, the update still runs, only later.
+
+To check it, open the Worker in the Cloudflare dashboard: its Cron events list each timer run and whether it failed. `npx wrangler tail` shows the reason as it happens. A 401 from GitHub usually means the token expired, a 403 or 404 that it lacks **Actions: read and write**, and a 422 that `daily.yml` on GitHub has no `only_if_new` option yet.
+
+To turn the timer off, set `crons = []` in `wrangler.toml` and deploy again.
+
 ## Renewing the token
 
-When the token expires, every report fails with "The report could not be sent". Before the expiry date:
+When the token expires, every report fails with "The report could not be sent", and the timer stops starting the update. Before the expiry date:
 
 1. Create a new token the same way.
 2. In the `worker` folder, run `npx wrangler secret put GITHUB_TOKEN` and paste it. It takes effect right away; no new deploy is needed.

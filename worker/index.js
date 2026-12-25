@@ -1,6 +1,8 @@
 // Sighting relay: takes a report from the website form, checks the Turnstile captcha
 // and opens the same GitHub issue as the sighting issue form. A maintainer approves it
 // with the `report-approved` label, as for any other sighting.
+// Timer: starts the daily update at the times in wrangler.toml, because GitHub starts its
+// own scheduled runs late or not at all.
 //
 // Variables (wrangler.toml): REPO ("owner/repo"), ALLOWED_ORIGINS (comma separated).
 // Secrets (npx wrangler secret put ...): GITHUB_TOKEN, TURNSTILE_SECRET.
@@ -10,8 +12,15 @@ export const AMOUNTS = ["None (beach is clear)", "Light (scattered clumps)", "Mo
 const NOTE_MAX = 140;           // the issue form's limit
 const BODY_MAX = 4000;          // bytes of JSON accepted from the form
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const UPDATE_WORKFLOW = "daily.yml";   // in .github/workflows/; tests/test_config.py checks it
+const UPDATE_BRANCH = "main";
 
 export default {
+  // The run goes ahead only if there is something new, like one from GitHub's own schedule.
+  async scheduled(controller, env) {
+    await startUpdate(env);
+  },
+
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (!cors) return json({ ok: false, error: "origin" }, 403);
@@ -39,12 +48,7 @@ export default {
 
     const res = await fetch(`https://api.github.com/repos/${env.REPO}/issues`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "opensargasso-report-relay",
-      },
+      headers: githubHeaders(env),
       body: JSON.stringify({ title: `Sighting: ${report.beach}`, body: issueBody(report), labels: ["sargassum-report"] }),
     });
     if (!res.ok) {
@@ -56,6 +60,30 @@ export default {
     return json({ ok: true, issue: issue.number }, 201, cors);
   },
 };
+
+/* Starts the daily update. Throws when GitHub refuses, so Cloudflare lists the timer's run as
+   failed (the Worker's Cron events in the dashboard) and `npx wrangler tail` shows why. */
+export async function startUpdate(env) {
+  const res = await fetch(`https://api.github.com/repos/${env.REPO}/actions/workflows/${UPDATE_WORKFLOW}/dispatches`, {
+    method: "POST",
+    headers: githubHeaders(env),
+    body: JSON.stringify({ ref: UPDATE_BRANCH, inputs: { only_if_new: "true" } }),
+  });
+  if (!res.ok) {
+    // 401 usually means the token expired; 403 or 404 that it lacks "Actions: read and write";
+    // 422 that the workflow on GitHub has no only_if_new input yet
+    throw new Error(`GitHub refused to start the update: ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
+  }
+}
+
+function githubHeaders(env) {
+  return {
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "opensargasso-report-relay",
+  };
+}
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";

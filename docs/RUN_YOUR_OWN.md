@@ -105,7 +105,7 @@ Run `python -m pytest` again afterwards.
 1. In Settings, Pages, set Source to GitHub Actions.
 2. In Issues, Labels, create `sargassum-report` and `report-approved` if your copy does not have them.
 3. Decide who approves sightings. Anyone with write access who adds `report-approved` to a sighting publishes it, note included.
-4. In Actions, run Daily update by hand. After that it starts every two hours and goes ahead when NOAA has posted something new. GitHub often starts it hours late. A push that changes the site's files, outside `site/data/`, also starts it, so a change to the site goes live within minutes.
+4. In Actions, run Daily update by hand. After that it starts every two hours and goes ahead when NOAA has posted something new. GitHub often starts it hours late or skips it; the sighting relay's Worker, if you deploy it, also starts it every two hours on a timer ([worker/README.md](../worker/README.md#the-timer)). A push that changes the site's files, outside `site/data/`, also starts it, so a change to the site goes live within minutes.
 5. Open the site. Check the place name, the beaches and the data dates, send a test sighting, and close its issue without approving it.
 
 ## Credits and licenses

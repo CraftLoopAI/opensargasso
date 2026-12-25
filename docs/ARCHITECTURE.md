@@ -44,10 +44,10 @@ opensargasso/
 │       ├── latest.json          today's detections, forecast and beach risk (generated, not in git)
 │       ├── reports.geojson      approved sightings
 │       └── history/             one small file per day plus index.json
-├── worker/                      sighting relay on Cloudflare: website form -> GitHub issue (README.md)
+├── worker/                      sighting relay on Cloudflare: website form -> GitHub issue, and a timer that starts the daily update (README.md)
 ├── tests/test_pipeline.py       unit tests and an end-to-end sample run
 ├── .github/
-│   ├── workflows/daily.yml      fetch, build, commit data, deploy Pages; starts every two hours, goes ahead when there is something new
+│   ├── workflows/daily.yml      fetch, build, commit data, deploy Pages; started every two hours by its schedule and by the Worker's timer, goes ahead when there is something new
 │   ├── workflows/probe.yml      run pipeline/probe.py on a GitHub runner, by hand
 │   ├── workflows/tests.yml      tests on every push and pull request
 │   ├── workflows/report.yml     publish a sighting when it is approved

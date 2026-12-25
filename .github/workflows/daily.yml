@@ -1,13 +1,19 @@
 name: Daily update
 on:
   schedule:
-    # Every two hours. GitHub starts scheduled runs anywhere from on time to 10 hours late (December
-    # 2026), so more start times give the night's satellite image and the afternoon's SIR report a
-    # better chance of going out soon. A run goes ahead only if it is the day's first, or the first
-    # had no fresh wind forecast, or NOAA has since posted newer data (pipeline/rerun.py); the
-    # others stop within a minute.
+    # Every two hours. GitHub starts scheduled runs anywhere from on time to 10 hours late, and
+    # started only 4 of 17 on 23 and 24 December 2026, so the sighting relay's Worker on Cloudflare
+    # also starts this workflow every two hours, an hour after each of these (worker/wrangler.toml).
+    # This schedule is the fallback when the Worker cannot. A run from either goes ahead only if it
+    # is the day's first, or the first had no fresh wind forecast, or NOAA has since posted newer
+    # data (pipeline/rerun.py); the others stop within a minute.
     - cron: "23 */2 * * *"
   workflow_dispatch:
+    inputs:
+      only_if_new:
+        description: "Go ahead only if there is something new, as a scheduled run does (the Worker's timer sets this)"
+        type: boolean
+        default: false
   # A change to the site's code goes live right away instead of with the next scheduled run.
   # The data commits this workflow and report.yml make use the workflow token, which starts
   # no workflow, and site/data is left out anyway, so this cannot loop.
@@ -40,9 +46,10 @@ jobs:
         id: gate
         env:
           EVENT: ${{ github.event_name }}
+          ONLY_IF_NEW: ${{ inputs.only_if_new }}
         run: |
-          # a run started by hand or by a push to the site always goes ahead
-          if [ "$EVENT" = "schedule" ]; then python -m pipeline.rerun >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+          # a run started by hand, by an approved sighting or by a push to the site always goes ahead
+          if [ "$EVENT" = "schedule" ] || [ "$ONLY_IF_NEW" = "true" ]; then python -m pipeline.rerun >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - name: Restore the last good wind forecast
         if: steps.gate.outputs.go == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0; reused when every wind source fails, saved again after the run
